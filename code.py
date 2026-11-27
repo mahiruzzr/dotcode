@@ -5,6 +5,7 @@ from pathlib import Path
 
 try:
     import readline
+    # Keep 8-bit input intact so multibyte (e.g. CJK) characters can be typed and edited at the prompt.
     readline.parse_and_bind('set bind-tty-special-chars off')
     readline.parse_and_bind('set input-meta on')
     readline.parse_and_bind('set output-meta on')
@@ -16,11 +17,12 @@ from anthropic import Anthropic
 from dotenv import load_dotenv
 
 load_dotenv(override=True)
+# A custom endpoint authenticates via ANTHROPIC_API_KEY, so drop any inherited bearer token that could conflict.
 if os.getenv("ANTHROPIC_BASE_URL"):
     os.environ.pop("ANTHROPIC_AUTH_TOKEN", None)
 
 WORKDIR, client = Path.cwd(), Anthropic(base_url=os.getenv("ANTHROPIC_BASE_URL"))
-MODEL, MAX_TURNS = os.environ["MODEL_ID"], 10
+MODEL, MAX_TURNS = os.environ["MODEL_ID"], 20
 
 RESET, BOLD, DIM = "\033[0m", "\033[1m", "\033[2m"
 BLUE, CYAN, GREEN, RED = (
@@ -157,6 +159,7 @@ def agent_loop(messages: list):
             print(f"\n{GREEN}⏺ {tool_name.capitalize()}{RESET}({DIM}{arg_preview}{RESET})")
 
             handler = TOOL_HANDLERS.get(tool_name)
+            # Report failures back to the model as tool results so it can self-correct instead of crashing the loop.
             try:
                 output = handler(**tool_args) if handler else f"Error: Unknown tool {tool_name}"
             except Exception as e:

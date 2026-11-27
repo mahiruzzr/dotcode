@@ -7,7 +7,7 @@ A minimal terminal coding agent built with Python and the Anthropic SDK.
 ## Features
 
 - Interactive multi-turn CLI loop with conversation history
-- Tool-calling agent loop capped at 10 turns per request (`MAX_TURNS = 10`)
+- Tool-calling agent loop capped at 20 turns per request (`MAX_TURNS = 20`)
 - Workspace-scoped file tools (`safe_path` keeps file operations inside the current directory)
 - Shell execution with a 120-second timeout and basic dangerous-command filtering
 - Clean terminal output with ANSI styling, separators, and `**bold**` rendering

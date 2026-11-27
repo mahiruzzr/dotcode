@@ -25,10 +25,11 @@ WORKDIR, client = Path.cwd(), Anthropic(base_url=os.getenv("ANTHROPIC_BASE_URL")
 MODEL, MAX_TURNS = os.environ["MODEL_ID"], 20
 
 RESET, BOLD, DIM = "\033[0m", "\033[1m", "\033[2m"
-BLUE, CYAN, GREEN, RED = (
+BLUE, CYAN, GREEN, YELLOW, RED = (
     "\033[34m",
     "\033[36m",
     "\033[32m",
+    "\033[33m",
     "\033[31m",
 )
 
@@ -178,7 +179,7 @@ def agent_loop(messages: list):
 
         messages.append({"role": "user", "content": results})
 
-    print(f"{RED}Warning: Reached max turns ({MAX_TURNS}), stopping.{RESET}")
+    print(f"{YELLOW}Warning: Reached max turns ({MAX_TURNS}), stopping.{RESET}")
 
 
 if __name__ == "__main__":

@@ -52,3 +52,7 @@ At the `❯` prompt:
 - `write_file` — Write UTF-8 content to a workspace file (`path`, `content`), creating parent directories as needed
 - `edit_file` — Replace the first exact match of `old_text` with `new_text` in a workspace file (`path`, `old_text`, `new_text`)
 - `glob` — Recursively find workspace files matching `pattern` (up to 200 matches)
+
+## License
+
+MIT

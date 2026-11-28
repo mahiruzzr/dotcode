@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import os, re, shutil, subprocess, traceback
+import os, shutil, subprocess, traceback
 from pathlib import Path
 
 try:
@@ -15,6 +15,8 @@ except ImportError:
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
+from rich.console import Console
+from rich.markdown import Markdown
 
 load_dotenv(override=True)
 # A custom endpoint authenticates via ANTHROPIC_API_KEY, so drop any inherited bearer token that could conflict.
@@ -23,6 +25,7 @@ if os.getenv("ANTHROPIC_BASE_URL"):
 
 WORKDIR, client = Path.cwd(), Anthropic(base_url=os.getenv("ANTHROPIC_BASE_URL"))
 MODEL, MAX_TURNS = os.environ["MODEL_ID"], 20
+console = Console()
 
 RESET, BOLD, DIM = "\033[0m", "\033[1m", "\033[2m"
 BLUE, CYAN, GREEN, YELLOW, RED = (
@@ -130,10 +133,6 @@ def run_glob(pattern: str) -> str:
 TOOL_HANDLERS = {"bash": run_bash, "read_file": run_read, "write_file": run_write, "edit_file": run_edit, "glob": run_glob,}
 
 
-def render_markdown(text):
-    return re.sub(r"\*\*(.+?)\*\*", f"{BOLD}\\1{RESET}", text)
-
-
 def separator():
     return f"{DIM}{'─' * min(shutil.get_terminal_size().columns, 80)}{RESET}"
 
@@ -146,7 +145,8 @@ def agent_loop(messages: list):
         results = []
         for block in response.content:
             if block.type == "text":
-                print(f"\n{CYAN}⏺{RESET} {render_markdown(block.text)}")
+                console.print("\n[cyan]⏺[/cyan] ", end="")
+                console.print(Markdown(block.text))
             
             if block.type == "tool_use":
                 tool_name, tool_args = block.name, block.input or {}

@@ -197,6 +197,10 @@ if __name__ == "__main__":
             continue
         if query.lower() in ("q", "exit"):
             break
+        if query.lower() == "/c":
+            history.clear()
+            print(f"{GREEN}⏺ Cleared conversation{RESET}")
+            continue
         history.append({"role": "user", "content": query})
         agent_loop(history)
         print()

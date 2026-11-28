@@ -6,11 +6,12 @@ A minimal terminal coding agent built with Python and the Anthropic SDK.
 
 ## Features
 
-- Interactive multi-turn CLI loop with conversation history
+- Interactive multi-turn CLI loop with conversation history, clearable with `/c`
 - Tool-calling agent loop capped at 20 turns per request (`MAX_TURNS = 20`)
 - Workspace-scoped file tools (`safe_path` keeps file operations inside the current directory)
 - Shell execution with a 120-second timeout and basic dangerous-command filtering
-- Clean terminal output with ANSI styling, separators, and `**bold**` rendering
+- Tool errors are returned to the model as tool results instead of crashing the loop
+- Agent replies rendered as Markdown with [Rich](https://github.com/Textualize/rich); compact one-line previews for tool calls and results
 - Supports custom Anthropic-compatible endpoints via `ANTHROPIC_BASE_URL`
 
 ## Usage
@@ -23,16 +24,16 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-2. Create a `.env` file in the project directory:
+2. Create a `.env` file in the directory you run the agent from (values override existing environment variables):
 
 ```env
 ANTHROPIC_API_KEY=your_api_key
 MODEL_ID=your_model_id
-# Optional: custom Anthropic-compatible endpoint
+# Optional: custom Anthropic-compatible endpoint (ANTHROPIC_AUTH_TOKEN is ignored when set)
 # ANTHROPIC_BASE_URL=https://api.example.com/anthropic
 ```
 
-3. Start the agent:
+3. Start the agent (the current directory becomes the workspace):
 
 ```bash
 python code.py
@@ -43,15 +44,16 @@ python code.py
 At the `❯` prompt:
 
 - `<message>` — Send a task or question to the agent
+- `/c` — Clear the conversation context
 - `q` or `exit` — Quit the session (`Ctrl+C` and `Ctrl+D` also exit)
 
 ## Tools
 
-- `bash` — Run a shell command (`command`), with basic dangerous-command filtering, a 120s timeout, and output capped at 50,000 chars
+- `bash` — Run a shell command (`command`) in the system shell (`cmd.exe` on Windows), with basic dangerous-command filtering, a 120s timeout, and output capped at 50,000 chars
 - `read_file` — Read a UTF-8 file in the workspace (`path`, optional `limit` lines)
 - `write_file` — Write UTF-8 content to a workspace file (`path`, `content`), creating parent directories as needed
 - `edit_file` — Replace the first exact match of `old_text` with `new_text` in a workspace file (`path`, `old_text`, `new_text`)
-- `glob` — Recursively find workspace files matching `pattern` (up to 200 matches)
+- `glob` — Find workspace files matching `pattern` (`**` matches recursively; up to 200 matches)
 
 ## License
 

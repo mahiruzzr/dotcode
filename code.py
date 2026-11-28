@@ -143,39 +143,36 @@ def agent_loop(messages: list):
         response = client.messages.create(model=MODEL, system=SYSTEM, messages=messages, tools=TOOLS, max_tokens=8000)
         messages.append({"role": "assistant", "content": response.content})
 
-        tool_calls = []
+        results = []
         for block in response.content:
             if block.type == "text":
                 print(f"\n{CYAN}⏺{RESET} {render_markdown(block.text)}")
+            
             if block.type == "tool_use":
-                tool_calls.append(block)
+                tool_name, tool_args = block.name, block.input or {}
+                arg_preview = str(next(iter(tool_args.values()), ""))[:50]
+                print(f"\n{GREEN}⏺ {tool_name.capitalize()}{RESET}({DIM}{arg_preview}{RESET})")
 
-        if not tool_calls:
+                handler = TOOL_HANDLERS.get(tool_name)
+                # Report failures back to the model as tool results so it can self-correct instead of crashing the loop.
+                try:
+                    output = handler(**tool_args) if handler else f"Error: Unknown tool {tool_name}"
+                except Exception as e:
+                    error_detail = f"{type(e).__name__}: {str(e)}"
+                    error_trace = traceback.format_exc()
+                    output = f"Error: Tool execution failed: {error_detail}\n\nTraceback:\n{error_trace}"
+
+                result_lines = output.split("\n")
+                preview = result_lines[0][:60]
+                if len(result_lines) > 1:
+                    preview += f" ... +{len(result_lines) - 1} lines"
+                elif len(result_lines[0]) > 60:
+                    preview += "..."
+                print(f"  {DIM}⎿  {preview}{RESET}")
+                results.append({"type": "tool_result", "tool_use_id": block.id, "content": output})
+
+        if not results:
             return
-
-        results = []
-        for block in tool_calls:
-            tool_name, tool_args = block.name, block.input or {}
-            arg_preview = str(next(iter(tool_args.values()), ""))[:50]
-            print(f"\n{GREEN}⏺ {tool_name.capitalize()}{RESET}({DIM}{arg_preview}{RESET})")
-
-            handler = TOOL_HANDLERS.get(tool_name)
-            # Report failures back to the model as tool results so it can self-correct instead of crashing the loop.
-            try:
-                output = handler(**tool_args) if handler else f"Error: Unknown tool {tool_name}"
-            except Exception as e:
-                error_detail = f"{type(e).__name__}: {str(e)}"
-                error_trace = traceback.format_exc()
-                output = f"Error: Tool execution failed: {error_detail}\n\nTraceback:\n{error_trace}"
-
-            result_lines = output.split("\n")
-            preview = result_lines[0][:60]
-            if len(result_lines) > 1:
-                preview += f" ... +{len(result_lines) - 1} lines"
-            elif len(result_lines[0]) > 60:
-                preview += "..."
-            print(f"  {DIM}⎿  {preview}{RESET}")
-            results.append({"type": "tool_result", "tool_use_id": block.id, "content": output})
 
         messages.append({"role": "user", "content": results})
 

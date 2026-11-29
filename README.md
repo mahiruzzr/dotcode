@@ -58,3 +58,11 @@ At the `❯` prompt:
 ## License
 
 MIT
+
+## Acknowledgements
+
+Special thanks to:
+
+- **ChatGPT (OpenAI)** — AI development assistance, architecture discussions, code analysis, debugging, and design recommendations.
+
+This project was developed through human creativity and AI-assisted collaboration.

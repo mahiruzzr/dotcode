@@ -129,7 +129,6 @@ def run_glob(pattern: str) -> str:
         return f"Error: {e}"
 
 
-
 TOOL_HANDLERS = {"bash": run_bash, "read_file": run_read, "write_file": run_write, "edit_file": run_edit, "glob": run_glob,}
 
 

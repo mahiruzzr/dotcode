@@ -24,7 +24,7 @@ if os.getenv("ANTHROPIC_BASE_URL"):
     os.environ.pop("ANTHROPIC_AUTH_TOKEN", None)
 
 WORKDIR, client = Path.cwd(), Anthropic(base_url=os.getenv("ANTHROPIC_BASE_URL"))
-MODEL, MAX_TURNS = os.environ["MODEL_ID"], 20
+MODEL, MAX_TURNS = os.environ["MODEL_ID"], 50
 console = Console()
 
 RESET, BOLD, DIM = "\033[0m", "\033[1m", "\033[2m"

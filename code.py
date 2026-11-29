@@ -174,7 +174,7 @@ def agent_loop(messages: list):
 
         messages.append({"role": "user", "content": results})
 
-    print(f"{YELLOW}Warning: Reached max turns ({MAX_TURNS}), stopping.{RESET}")
+    print(f"{YELLOW}⚠️  Warning: Reached max turns ({MAX_TURNS}), stopping.{RESET}")
 
 
 if __name__ == "__main__":

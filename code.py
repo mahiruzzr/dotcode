@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import os, shutil, subprocess, traceback
+import os, shutil, subprocess
 from pathlib import Path
 
 try:
@@ -157,10 +157,8 @@ def agent_loop(messages: list):
                 # Report failures back to the model as tool results so it can self-correct instead of crashing the loop.
                 try:
                     output = handler(**tool_args) if handler else f"Error: Unknown tool {tool_name}"
-                except Exception as e:
-                    error_detail = f"{type(e).__name__}: {str(e)}"
-                    error_trace = traceback.format_exc()
-                    output = f"Error: Tool execution failed: {error_detail}\n\nTraceback:\n{error_trace}"
+                except Exception as error:
+                    output = f"Error: {error}"
 
                 result_lines = output.split("\n")
                 preview = result_lines[0][:60]

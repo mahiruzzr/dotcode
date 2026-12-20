@@ -173,7 +173,7 @@ def agent_loop(messages: list):
 
         messages.append({"role": "user", "content": results})
 
-    print(f"{YELLOW}⚠️    Task couldn't be completed after {MAX_TURNS} steps.{RESET}")
+    print(f"\n{YELLOW}⚠️  Task couldn't be completed after {MAX_TURNS} steps.{RESET}")
 
 
 if __name__ == "__main__":
